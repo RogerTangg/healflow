@@ -1,0 +1,64 @@
+page "HealFlow Sandbox Shop"
+  group "Site version"
+    [1] button "V1 Baseline"
+    [2] button "V2 Refactor" (pressed)
+    [3] button "V3 Redesign"
+  banner
+    [4] link "HealFlow Shop"
+    [5] link "Sign in"
+    [6] link "Cart 0"
+  main
+    heading "Products"
+    search
+      [7] textbox "Search products..." (value="")
+      [8] button "Search"
+      [9] combobox "Category" (value="All", options=All | Keyboards | Audio | Displays | Accessories)
+      [10] combobox "Sort by" (value="Featured", options=Featured | Price: Low to High | Price: High to Low)
+    article
+      heading "Wireless Mechanical Keyboard"
+      text "Keyboards · $120"
+      [11] button "Add to Cart"
+    article
+      heading "Low-Profile Keyboard"
+      text "Keyboards · $89"
+      [12] button "Add to Cart"
+    article
+      heading "Ergonomic Split Keyboard"
+      text "Keyboards · $199"
+      [13] button "Add to Cart"
+    article
+      heading "Noise Cancelling Headphones"
+      text "Audio · $249"
+      [14] button "Add to Cart"
+    article
+      heading "Wireless Earbuds"
+      text "Audio · $129"
+      [15] button "Add to Cart"
+    article
+      heading "USB Condenser Microphone"
+      text "Audio · $99"
+      [16] button "Add to Cart"
+    article
+      heading "27-inch 4K Monitor"
+      text "Displays · $399"
+      [17] button "Add to Cart"
+    article
+      heading "Portable USB-C Monitor"
+      text "Displays · $179"
+      [18] button "Add to Cart"
+    article
+      heading "34-inch Ultrawide Monitor"
+      text "Displays · $549"
+      [19] button "Add to Cart"
+    article
+      heading "Wireless Mouse"
+      text "Accessories · $49"
+      [20] button "Add to Cart"
+    article
+      heading "USB-C Hub 7-in-1"
+      text "Accessories · $59"
+      [21] button "Add to Cart"
+    article
+      heading "Laptop Stand"
+      text "Accessories · $39"
+      [22] button "Add to Cart"
