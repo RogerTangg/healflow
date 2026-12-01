@@ -84,14 +84,16 @@ export function StepTimeline({
 
                 {s?.healed && (
                   <div className="mt-3 space-y-2 rounded-[4px] bg-hf-raised p-3 text-[12px] leading-[18px]">
-                    <dl className="hf-num grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                    <dl className="grid grid-cols-[auto_1fr] items-baseline gap-x-3 gap-y-1">
                       <dt className="text-hf-muted">{t("steps.old")}</dt>
-                      <dd className="truncate text-hf-muted line-through decoration-hf-negative">{s.healed.old_selector}</dd>
+                      <dd className="hf-num truncate text-hf-muted line-through decoration-hf-negative">{s.healed.old_selector}</dd>
                       <dt className="text-hf-muted">{t("steps.new")}</dt>
-                      <dd className="truncate text-[#7fd1ad]">{s.healed.new_selector ?? t("steps.noSelector")}</dd>
+                      <dd className="truncate text-[#7fd1ad]">
+                        {s.healed.new_selector ? <span className="hf-num">{s.healed.new_selector}</span> : t("steps.noSelector")}
+                      </dd>
                       <dt className="text-hf-muted">{t("steps.target")}</dt>
                       <dd className="truncate">
-                        {s.healed.target}
+                        <span className="hf-num">{s.healed.target}</span>
                         <span className="text-hf-muted">
                           {" · "}
                           {fmt.int(s.healed.llm_tokens)} tokens
@@ -109,7 +111,7 @@ export function StepTimeline({
                 )}
                 {phase === "healing" && s?.healing && (
                   <p className="mt-2 text-[12px] text-hf-muted">
-                    {t("steps.trigger")}: <span className="hf-num">{s.healing}</span>
+                    {t("steps.trigger")}<span className="hf-num">{s.healing}</span>
                   </p>
                 )}
                 {s?.result?.error && <p className="hf-num mt-2 text-[12px] text-[#f07b8f]">{s.result.error}</p>}

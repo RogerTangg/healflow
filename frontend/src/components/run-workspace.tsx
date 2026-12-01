@@ -85,8 +85,9 @@ export function RunWorkspace(props: Props) {
     : history[0]
       ? telemetryFromSummary(history[0], plan.length)
       : null;
-  const telemetryCaption =
-    !run && history[0] ? t("kpi.lastRun", { ago: fmt.ago(history[0].created_at) }) : t("kpi.thisRun");
+  const showingLast = !run && history[0] !== undefined;
+  const telemetryCaption = showingLast ? t("kpi.lastRun") : t("kpi.thisRun");
+  const telemetryMeta = showingLast ? fmt.ago(history[0].created_at) : undefined;
   const patched = plan.filter((s) => s.last_healed_at).length;
   const streamLabel = {
     connecting: t("viewport.connecting"),
@@ -232,7 +233,7 @@ export function RunWorkspace(props: Props) {
 
         {/* h-0 + min-h-full: the viewport alone sets the row height; the step list scrolls inside it. */}
         <div className="flex min-h-0 flex-col gap-6 xl:h-0 xl:min-h-full">
-          <TelemetryPanel tm={telemetry} caption={telemetryCaption} t={t} fmt={fmt} />
+          <TelemetryPanel tm={telemetry} caption={telemetryCaption} meta={telemetryMeta} t={t} fmt={fmt} />
           <section className="hf-panel flex min-h-0 flex-1 flex-col" aria-label={t("steps.title")}>
             <header className="flex items-baseline justify-between px-5 pb-2 pt-4">
               <h2 className="text-[16px] font-semibold">{t("steps.title")}</h2>

@@ -47,7 +47,8 @@ const zh = {
 
   "kpi.panel": "本次執行遙測",
   "kpi.thisRun": "本次執行",
-  "kpi.lastRun": "上次執行 · {ago}",
+  "kpi.lastRun": "上次執行",
+  "kpi.avgStep": "每步平均 {avg}",
   "kpi.duration": "總耗時",
   "kpi.hitRate": "Fast Path 命中率",
   "kpi.healed": "已修復步驟",
@@ -80,7 +81,7 @@ const zh = {
   "steps.target": "選中元素",
   "steps.reasoning": "AI 推理（英文）",
   "steps.attempts": "{n} 次嘗試",
-  "steps.trigger": "Fast Path 失敗原因",
+  "steps.trigger": "Fast Path 失敗原因：",
   "steps.footer": "共 {total} 步 · 已 Auto-Patch {patched} 步",
 
   "history.title": "執行紀錄",
@@ -142,7 +143,8 @@ const en: Record<Key, string> = {
 
   "kpi.panel": "This run's telemetry",
   "kpi.thisRun": "This run",
-  "kpi.lastRun": "Last run · {ago}",
+  "kpi.lastRun": "Last run",
+  "kpi.avgStep": "{avg} per step on average",
   "kpi.duration": "Duration",
   "kpi.hitRate": "Fast Path hit rate",
   "kpi.healed": "Healed steps",
@@ -175,7 +177,7 @@ const en: Record<Key, string> = {
   "steps.target": "Target",
   "steps.reasoning": "AI reasoning",
   "steps.attempts": "{n} attempts",
-  "steps.trigger": "Fast Path failure",
+  "steps.trigger": "Fast Path failure: ",
   "steps.footer": "{total} steps · {patched} auto-patched",
 
   "history.title": "Run history",

@@ -7,6 +7,7 @@ import type { RunSummary } from "@/lib/api";
 
 export interface Telemetry {
   durationMs: number | null;
+  stepMs: number;
   completed: number;
   fast: number;
   healed: number;
@@ -30,6 +31,7 @@ export function computeTelemetry(steps: StepState[], total: number, finished: Ru
       : results.length
         ? results.reduce((sum, r) => sum + r.duration_ms, 0)
         : null,
+    stepMs: results.reduce((sum, r) => sum + r.duration_ms, 0),
     completed: results.length,
     fast: results.filter((r) => r.mode === "FAST_PATH" && r.status === "success").length,
     healed: results.filter((r) => r.mode === "HEALING_PATH" && r.status === "success").length,
@@ -46,6 +48,7 @@ export function computeTelemetry(steps: StepState[], total: number, finished: Ru
 export function telemetryFromSummary(run: RunSummary, total: number): Telemetry {
   return {
     durationMs: run.total_duration_ms,
+    stepMs: run.steps.reduce((sum, s) => sum + s.duration_ms, 0),
     completed: run.steps.length,
     fast: run.steps.filter((s) => s.execution_mode === "FAST_PATH" && s.status === "success").length,
     healed: run.healed_count,
@@ -65,7 +68,7 @@ function Cell({ label, value, sub, wide }: { label: string; value: string | null
       <p className="hf-num mt-1 text-[20px] leading-7">
         {value ?? <span className="text-hf-muted" aria-label="—">—</span>}
       </p>
-      {sub && <p className="hf-num mt-0.5 text-[12px] text-hf-muted">{sub}</p>}
+      {sub && <p className="mt-0.5 text-[12px] tabular-nums text-hf-muted">{sub}</p>}
     </div>
   );
 }
@@ -73,22 +76,30 @@ function Cell({ label, value, sub, wide }: { label: string; value: string | null
 export function TelemetryPanel({
   tm,
   caption,
+  meta,
   t,
   fmt,
 }: {
   tm: Telemetry | null;
   caption: string;
+  meta?: string;
   t: Translate;
   fmt: Formatters;
 }) {
   const has = tm !== null && tm.completed > 0;
   return (
-    <section
-      aria-label={t("kpi.panel")}
-      className="grid grid-cols-2 gap-px overflow-hidden rounded-[6px] border border-hf-border bg-hf-border shadow-[var(--hf-shadow)]"
-    >
-      <p className="col-span-2 bg-hf-surface px-5 pb-0 pt-3 text-[12px] text-hf-muted">{caption}</p>
-      <Cell label={t("kpi.duration")} value={tm?.durationMs != null ? fmt.duration(tm.durationMs) : null} />
+    <section aria-label={t("kpi.panel")} className="hf-panel overflow-hidden">
+      <header className="flex items-baseline justify-between gap-3 px-5 pb-3 pt-4">
+        <h2 className="text-[16px] font-semibold">{caption}</h2>
+        {meta && <span className="text-[12px] text-hf-muted">{meta}</span>}
+      </header>
+      {/* 1px dividers: the grid's gap shows the border colour between cells. */}
+      <div className="grid grid-cols-2 gap-px border-t border-hf-border bg-hf-border">
+      <Cell
+        label={t("kpi.duration")}
+        value={tm?.durationMs != null ? fmt.duration(tm.durationMs) : null}
+        sub={has ? t("kpi.avgStep", { avg: fmt.duration(tm.stepMs / tm.completed) }) : undefined}
+      />
       <Cell
         label={t("kpi.hitRate")}
         value={has ? fmt.pct(tm.fast / tm.completed) : null}
@@ -116,6 +127,7 @@ export function TelemetryPanel({
         value={has ? fmt.usd(tm.costUsd) : null}
         sub={has ? t("kpi.tokens", { tokens: fmt.int(tm.tokens) }) : undefined}
       />
+      </div>
     </section>
   );
 }
