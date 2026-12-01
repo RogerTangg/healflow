@@ -28,7 +28,7 @@ from playwright.async_api import Error, Locator, Page
 
 from app.engine.axtree import AXTreeSession, StaleRefError
 from app.engine.browser import wait_for_dom_settle
-from app.engine.healer import FailedAttempt, Healer, HealerError, HealRequest
+from app.engine.healer import FailedAttempt, Healer, HealerError, HealRequest, estimate_cost
 from app.engine.selector import generate_selector
 from app.models.events import (
     BoundingBox,
@@ -37,6 +37,7 @@ from app.models.events import (
     StepCompleted,
     StepHealed,
     StepHealing,
+    StepHealTarget,
     StepStarted,
 )
 from app.models.schemas import Step
@@ -104,6 +105,7 @@ class WorkflowExecutor:
         fast_path_timeout_ms: int = 2000,
         expect_timeout_ms: int = 3000,
         heal_max_attempts: int = 2,
+        heal_highlight_pause_ms: int = 0,
     ) -> None:
         self.page = page
         self._healer = healer
@@ -112,6 +114,7 @@ class WorkflowExecutor:
         self._fast_timeout = fast_path_timeout_ms
         self._expect_timeout = expect_timeout_ms
         self._max_attempts = heal_max_attempts
+        self._highlight_pause_s = heal_highlight_pause_ms / 1000
         self._ax: AXTreeSession | None = None
 
     async def run(self, url: str, steps: list[Step]) -> RunOutcome:
@@ -181,6 +184,13 @@ class WorkflowExecutor:
                 mode=outcome.mode,
                 duration_ms=outcome.duration_ms,
                 llm_tokens=outcome.llm_tokens,
+                llm_input_tokens=outcome.llm_input_tokens,
+                llm_output_tokens=outcome.llm_output_tokens,
+                cost_usd=estimate_cost(
+                    outcome.llm_model, outcome.llm_input_tokens, outcome.llm_output_tokens
+                ),
+                raw_html_tokens=outcome.raw_html_tokens,
+                axtree_tokens=outcome.axtree_tokens,
                 error=outcome.error,
             )
         )
@@ -234,6 +244,17 @@ class WorkflowExecutor:
                 # a click may navigate and detach the element.
                 choice = await generate_selector(locator)
                 box = await locator.bounding_box()
+                # Tell the dashboard where the healer is about to act, while the element is on screen.
+                self._emit(
+                    StepHealTarget(
+                        step_id=step.step_id,
+                        ref_id=decision.ref_id,
+                        target=target,
+                        bbox=BoundingBox(**box) if box else None,
+                    )
+                )
+                if self._highlight_pause_s:
+                    await asyncio.sleep(self._highlight_pause_s)  # demo recordings only; 0 by default
                 await self._perform(locator, step, _HEAL_ACTION_TIMEOUT_MS)
                 await self._verify(step)
             except (Error, ExpectationFailed, StaleRefError) as exc:

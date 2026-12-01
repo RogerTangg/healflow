@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     fast_path_timeout_ms: int = 2000
     expect_timeout_ms: int = 3000
     heal_max_attempts: int = 2
+    # Hold the healing highlight on screen before acting. For demo recordings only:
+    # it adds to every healed step's duration, so keep it 0 for benchmarks.
+    heal_highlight_pause_ms: int = 0
 
     # Healer LLM (Anthropic). The key is also accepted as plain ANTHROPIC_API_KEY.
     anthropic_api_key: SecretStr | None = Field(

@@ -31,6 +31,14 @@ export interface StepHealing {
   reason: string;
 }
 
+export interface StepHealTarget {
+  type: "step_heal_target";
+  step_id: string;
+  ref_id: number;
+  target: string;
+  bbox: BoundingBox | null;
+}
+
 export interface StepHealed {
   type: "step_healed";
   step_id: string;
@@ -51,6 +59,11 @@ export interface StepCompleted {
   mode: ExecutionMode;
   duration_ms: number;
   llm_tokens: number;
+  llm_input_tokens: number;
+  llm_output_tokens: number;
+  cost_usd: number;
+  raw_html_tokens: number | null;
+  axtree_tokens: number | null;
   error: string | null;
 }
 
@@ -63,4 +76,11 @@ export interface RunFinished {
   error: string | null;
 }
 
-export type RunEvent = ScreencastFrame | StepStarted | StepHealing | StepHealed | StepCompleted | RunFinished;
+export type RunEvent =
+  | ScreencastFrame
+  | StepStarted
+  | StepHealing
+  | StepHealTarget
+  | StepHealed
+  | StepCompleted
+  | RunFinished;

@@ -1,20 +1,25 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { MonitorPlay } from "lucide-react";
 import type { ScreencastFrame } from "@/lib/events";
+import type { Highlight } from "@/lib/use-run-stream";
 
 interface Props {
   subscribeFrames?: (fn: (frame: ScreencastFrame) => void) => () => void;
+  highlight?: Highlight | null;
+  highlightLabel: string;
+  emptyText: string;
 }
 
 /**
- * Paints CDP screencast frames. At most one paint per animation frame:
- * frames arriving faster than the display refresh are skipped.
+ * Paints CDP screencast frames (at most one paint per animation frame) and
+ * outlines the element the healer just acted on. The box arrives in the
+ * headless viewport's CSS pixels, which are the frame's own coordinates, so
+ * it is placed in percentages of the frame and scales with the image.
  */
-export function LiveViewport({ subscribeFrames }: Props) {
+export function LiveViewport({ subscribeFrames, highlight, highlightLabel, emptyText }: Props) {
   const imgRef = useRef<HTMLImageElement>(null);
-  const [hasFrame, setHasFrame] = useState(false);
+  const [size, setSize] = useState<{ width: number; height: number } | null>(null);
 
   useEffect(() => {
     if (!subscribeFrames) return;
@@ -22,7 +27,7 @@ export function LiveViewport({ subscribeFrames }: Props) {
     let raf = 0;
     const unsubscribe = subscribeFrames((frame) => {
       latest = frame;
-      setHasFrame(true);
+      setSize((s) => (s && s.width === frame.width && s.height === frame.height ? s : { width: frame.width, height: frame.height }));
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
@@ -35,14 +40,33 @@ export function LiveViewport({ subscribeFrames }: Props) {
     };
   }, [subscribeFrames]);
 
+  const box = highlight && size ? highlight.bbox : null;
+
   return (
-    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-lg border bg-muted">
+    <div
+      className="relative w-full overflow-hidden rounded-[4px] bg-hf-ground"
+      style={{ aspectRatio: size ? `${size.width} / ${size.height}` : "16 / 10" }}
+    >
       {/* eslint-disable-next-line @next/next/no-img-element -- data: URLs updated per frame */}
-      <img ref={imgRef} alt="Live headless browser" className={hasFrame ? "size-full object-contain" : "hidden"} />
-      {!hasFrame && (
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 text-sm text-muted-foreground">
-          <MonitorPlay className="size-8" aria-hidden />
-          {subscribeFrames ? "Waiting for first frame…" : "Start a run to see the headless browser"}
+      <img ref={imgRef} alt="" aria-hidden className={size ? "absolute inset-0 size-full" : "hidden"} />
+      {!size && (
+        <p className="absolute inset-0 flex items-center justify-center px-6 text-center text-hf-muted">{emptyText}</p>
+      )}
+      {box && size && (
+        <div
+          key={highlight?.key}
+          className="pointer-events-none absolute animate-in fade-in zoom-in-95 duration-200"
+          style={{
+            left: `${((box.x - 4) / size.width) * 100}%`,
+            top: `${((box.y - 4) / size.height) * 100}%`,
+            width: `${((box.width + 8) / size.width) * 100}%`,
+            height: `${((box.height + 8) / size.height) * 100}%`,
+          }}
+        >
+          <div className="absolute inset-0 rounded-[3px] border-2 border-hf-negative" />
+          <span className="absolute -top-6 left-0 rounded-[3px] bg-hf-negative px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-white">
+            {highlightLabel}
+          </span>
         </div>
       )}
     </div>

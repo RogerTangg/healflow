@@ -1,47 +1,61 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Play, RotateCcw } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { LiveViewport } from "@/components/live-viewport";
-import { RunPanel } from "@/components/run-panel";
-import { listWorkflows, resetWorkflow, runWorkflow, type Workflow } from "@/lib/api";
+import { useCallback, useEffect, useState } from "react";
+import { RunWorkspace, type RunConfig } from "@/components/run-workspace";
+import { TopBar } from "@/components/top-bar";
+import { API_URL, listRuns, listWorkflows, resetWorkflow, runWorkflow, type RunSummary, type Workflow } from "@/lib/api";
 import type { SiteVersion } from "@/lib/events";
-
-const VERSIONS: { key: SiteVersion; label: string }[] = [
-  { key: "v1", label: "V1 Baseline" },
-  { key: "v2", label: "V2 Refactor" },
-  { key: "v3", label: "V3 Redesign" },
-];
+import { useI18n } from "@/lib/i18n";
 
 export function RunDashboard() {
+  const { t } = useI18n();
   const [workflows, setWorkflows] = useState<Workflow[]>([]);
   const [workflowId, setWorkflowId] = useState<number | null>(null);
   const [version, setVersion] = useState<SiteVersion>("v1");
   const [healing, setHealing] = useState(true);
-  const [runId, setRunId] = useState<string | null>(null);
+  const [run, setRun] = useState<RunConfig | null>(null);
+  const [history, setHistory] = useState<RunSummary[]>([]);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [apiOnline, setApiOnline] = useState<boolean | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  const loadWorkflows = useCallback(async () => {
+    try {
+      const list = await listWorkflows();
+      setWorkflows(list);
+      setWorkflowId((id) => id ?? list[0]?.id ?? null);
+      setApiOnline(true);
+      setFailed(false);
+    } catch {
+      setApiOnline(false);
+      setFailed(true);
+    }
+  }, []);
+
+  const loadHistory = useCallback(async (id: number) => {
+    try {
+      setHistory(await listRuns(id));
+    } catch {
+      setApiOnline(false);
+    }
+  }, []);
 
   useEffect(() => {
-    listWorkflows()
-      .then((list) => {
-        setWorkflows(list);
-        setWorkflowId((id) => id ?? list[0]?.id ?? null);
-      })
-      .catch((e: unknown) => setError(e instanceof Error ? e.message : String(e)));
-  }, [runId]); // refetch after each run start so patched selectors show up
+    // Initial load; the callbacks only set state after the request resolves.
+    void loadWorkflows(); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [loadWorkflows]);
 
-  const selected = workflows.find((w) => w.id === workflowId);
+  useEffect(() => {
+    if (workflowId !== null) void loadHistory(workflowId); // eslint-disable-line react-hooks/set-state-in-effect
+  }, [workflowId, loadHistory]);
 
   const act = async (fn: () => Promise<void>) => {
     setBusy(true);
-    setError(null);
     try {
       await fn();
-    } catch (e) {
-      setError(e instanceof Error ? e.message : String(e));
+    } catch {
+      setApiOnline(false);
+      setFailed(true);
     } finally {
       setBusy(false);
     }
@@ -49,7 +63,10 @@ export function RunDashboard() {
 
   const onRun = () =>
     act(async () => {
-      if (workflowId !== null) setRunId(await runWorkflow(workflowId, version, healing));
+      if (workflowId === null) return;
+      const runId = await runWorkflow(workflowId, version, healing);
+      setRun({ runId, version, healing });
+      void loadHistory(workflowId);
     });
 
   const onReset = () =>
@@ -59,65 +76,40 @@ export function RunDashboard() {
       setWorkflows((ws) => ws.map((w) => (w.id === updated.id ? updated : w)));
     });
 
+  // A finished run changes both the history and (after Auto-Patch) the workflow's selectors.
+  const onFinished = useCallback(() => {
+    void loadWorkflows();
+    if (workflowId !== null) void loadHistory(workflowId);
+  }, [loadWorkflows, loadHistory, workflowId]);
+
+  const onWorkflow = (id: number) => {
+    setWorkflowId(id);
+    setRun(null);
+  };
+
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <div role="group" aria-label="Workflow" className="flex gap-1 rounded-lg border p-1">
-          {workflows.map((w) => (
-            <Button
-              key={w.id}
-              size="sm"
-              variant={w.id === workflowId ? "default" : "ghost"}
-              aria-pressed={w.id === workflowId}
-              onClick={() => setWorkflowId(w.id)}
-            >
-              {w.name}
-            </Button>
-          ))}
-        </div>
-        <div role="group" aria-label="Target site version" className="flex gap-1 rounded-lg border p-1">
-          {VERSIONS.map((v) => (
-            <Button
-              key={v.key}
-              size="sm"
-              variant={v.key === version ? "default" : "ghost"}
-              aria-pressed={v.key === version}
-              onClick={() => setVersion(v.key)}
-            >
-              {v.label}
-            </Button>
-          ))}
-        </div>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={healing} onChange={(e) => setHealing(e.target.checked)} />
-          Self-healing
-        </label>
-        <Button onClick={onRun} disabled={busy || workflowId === null}>
-          <Play className="size-4" aria-hidden />
-          Run
-        </Button>
-        <Button variant="outline" onClick={onReset} disabled={busy || workflowId === null}>
-          <RotateCcw className="size-4" aria-hidden />
-          Reset selectors
-        </Button>
-        {error && <p className="text-sm text-red-600">{error}</p>}
-      </div>
-
-      {selected && (
-        <p className="font-mono text-xs text-muted-foreground">
-          {selected.steps.map((s) => s.selector).join("  ·  ")}
-        </p>
-      )}
-
-      {runId ? (
-        <RunPanel key={runId} runId={runId} />
-      ) : (
-        <Card>
-          <CardContent>
-            <LiveViewport />
-          </CardContent>
-        </Card>
-      )}
+    <div className="min-h-dvh">
+      <TopBar apiOnline={apiOnline} />
+      <main>
+        <RunWorkspace
+          key={run?.runId ?? `idle-${workflowId}`}
+          workflows={workflows}
+          workflowId={workflowId}
+          onWorkflow={onWorkflow}
+          version={version}
+          onVersion={setVersion}
+          healing={healing}
+          onHealing={setHealing}
+          run={run}
+          onRun={onRun}
+          onReset={onReset}
+          busy={busy}
+          history={history}
+          onFinished={onFinished}
+          error={failed ? t("error.api", { url: API_URL }) : null}
+          onRetry={() => void loadWorkflows()}
+        />
+      </main>
     </div>
   );
 }

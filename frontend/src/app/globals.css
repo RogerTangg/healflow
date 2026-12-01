@@ -4,127 +4,188 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/*
+ * HealFlow — "data terminal" style (dark, monitoring read in long sessions).
+ * Colour goes on data and status only; every selection is a 1px accent line
+ * as wide as its label. Figures, selectors and timings are set in mono.
+ */
+:root {
+  /* HealFlow tokens (prefixed so they never collide with shadcn's names) */
+  --hf-ground: #171719;
+  --hf-surface: #131217;
+  --hf-raised: #212023;
+  --hf-border: #222224;
+  --hf-rule: #1b1a1f;
+  --hf-control: #3a3a3e;
+  --hf-text: #ffffff;
+  --hf-muted: #8f9197;
+  --hf-accent: #4a8ad6;
+  --hf-positive: #44a282;
+  --hf-negative: #e5566f;
+  --hf-warning: #d9a441;
+  --hf-pill-positive-bg: #1b2828;
+  --hf-pill-positive-ink: #5fc39c;
+  --hf-pill-negative-bg: #2c1a20;
+  --hf-pill-negative-ink: #f07b8f;
+  --hf-pill-warning-bg: #2a2416;
+  --hf-pill-warning-ink: #e3b65f;
+  --hf-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+
+  /* shadcn theme mapped onto the tokens above */
+  --background: var(--hf-ground);
+  --foreground: var(--hf-text);
+  --card: var(--hf-surface);
+  --card-foreground: var(--hf-text);
+  --popover: var(--hf-raised);
+  --popover-foreground: var(--hf-text);
+  --primary: #ffffff;
+  --primary-foreground: #131217;
+  --secondary: var(--hf-raised);
+  --secondary-foreground: var(--hf-text);
+  --muted: var(--hf-raised);
+  --muted-foreground: var(--hf-muted);
+  --accent: var(--hf-raised);
+  --accent-foreground: var(--hf-text);
+  --destructive: var(--hf-negative);
+  --border: var(--hf-border);
+  --input: var(--hf-control);
+  --ring: var(--hf-accent);
+  --radius: 6px;
+}
+
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
-  --color-sidebar-ring: var(--sidebar-ring);
-  --color-sidebar-border: var(--sidebar-border);
-  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
-  --color-sidebar-accent: var(--sidebar-accent);
-  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
-  --color-sidebar-primary: var(--sidebar-primary);
-  --color-sidebar-foreground: var(--sidebar-foreground);
-  --color-sidebar: var(--sidebar);
-  --color-chart-5: var(--chart-5);
-  --color-chart-4: var(--chart-4);
-  --color-chart-3: var(--chart-3);
-  --color-chart-2: var(--chart-2);
-  --color-chart-1: var(--chart-1);
-  --color-ring: var(--ring);
-  --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
-  --color-popover-foreground: var(--popover-foreground);
-  --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
-}
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
 
-:root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  --color-hf-ground: var(--hf-ground);
+  --color-hf-surface: var(--hf-surface);
+  --color-hf-raised: var(--hf-raised);
+  --color-hf-border: var(--hf-border);
+  --color-hf-rule: var(--hf-rule);
+  --color-hf-control: var(--hf-control);
+  --color-hf-muted: var(--hf-muted);
+  --color-hf-accent: var(--hf-accent);
+  --color-hf-positive: var(--hf-positive);
+  --color-hf-negative: var(--hf-negative);
+  --color-hf-warning: var(--hf-warning);
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* Latin face first; CJK falls through to the system's Traditional Chinese face. */
+  --font-sans: var(--font-public-sans), "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), ui-monospace, "SFMono-Regular", monospace;
+  --font-heading: var(--font-sans);
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground;
-  }
   html {
     @apply font-sans;
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-size: 13px;
+    line-height: 20px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--hf-accent);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* A panel: darker than the ground, one hairline, the style's soft shadow. */
+  .hf-panel {
+    background: var(--hf-surface);
+    border: 1px solid var(--hf-border);
+    border-radius: 6px;
+    box-shadow: var(--hf-shadow);
+  }
+
+  /* Every number, selector and timing: digits that stack. */
+  .hf-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* The style's one move: a selection is a 1px accent line exactly as wide as its label. */
+  .hf-select {
+    position: relative;
+    color: var(--hf-muted);
+    transition: color 120ms ease;
+  }
+  .hf-select:hover {
+    color: var(--hf-text);
+  }
+  .hf-select[aria-checked="true"] {
+    color: var(--hf-text);
+  }
+  .hf-select[aria-checked="true"]::after {
+    content: "";
+    position: absolute;
+    left: var(--hf-select-inset, 0);
+    right: var(--hf-select-inset, 0);
+    bottom: 0;
+    height: 1px;
+    background: var(--hf-accent);
+  }
+
+  .hf-pill {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    height: 20px;
+    padding: 0 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+  .hf-pill-positive {
+    background: var(--hf-pill-positive-bg);
+    color: var(--hf-pill-positive-ink);
+  }
+  .hf-pill-negative {
+    background: var(--hf-pill-negative-bg);
+    color: var(--hf-pill-negative-ink);
+  }
+  .hf-pill-warning {
+    background: var(--hf-pill-warning-bg);
+    color: var(--hf-pill-warning-ink);
+  }
+  .hf-pill-neutral {
+    background: var(--hf-raised);
+    color: #bdbdc0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }

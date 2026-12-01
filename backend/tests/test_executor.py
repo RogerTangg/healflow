@@ -8,7 +8,7 @@ from playwright.async_api import Page
 from app.engine.browser import BrowserManager
 from app.engine.executor import StepOutcome, WorkflowExecutor
 from app.engine.healer import HealDecision, HealRequest
-from app.models.events import StepHealed, StepHealing
+from app.models.events import StepHealed, StepHealing, StepHealTarget
 from app.models.schemas import Step
 
 URL = "http://shop.test/"
@@ -130,6 +130,10 @@ async def test_v2_heals_every_step_and_auto_patches(page: Page) -> None:
     assert result.total_tokens == 3 * 520
     assert await page.evaluate("window.cart") == ["mouse"]  # the right card, not the first match
     assert set(patched) == {"search", "add", "size"}
+
+    # The overlay box is announced before the action, then the heal is confirmed.
+    kinds = [type(e).__name__ for e in events if isinstance(e, StepHealTarget | StepHealed)]
+    assert kinds == ["StepHealTarget", "StepHealed"] * 3
 
     healed = [e for e in events if isinstance(e, StepHealed)]
     assert [e.old_selector for e in healed] == ["#search", "#add-mouse", "#size"]
