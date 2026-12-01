@@ -1,4 +1,4 @@
-import { PreviewDashboard } from "@/components/preview-dashboard";
+import { RunDashboard } from "@/components/run-dashboard";
 
 export default function Home() {
   return (
@@ -6,10 +6,10 @@ export default function Home() {
       <header className="mb-6">
         <h1 className="text-2xl font-semibold tracking-tight">HealFlow</h1>
         <p className="text-sm text-muted-foreground">
-          Self-healing browser automation · live CDP screencast of the headless browser
+          Self-healing browser automation · Fast Path, Healing Path and Auto-Patch
         </p>
       </header>
-      <PreviewDashboard />
+      <RunDashboard />
     </main>
   );
 }

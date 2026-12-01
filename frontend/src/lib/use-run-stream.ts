@@ -2,11 +2,20 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { WS_URL } from "./api";
-import type { RunEvent, RunFinished, ScreencastFrame, StepCompleted, StepStarted } from "./events";
+import type {
+  RunEvent,
+  RunFinished,
+  ScreencastFrame,
+  StepCompleted,
+  StepHealed,
+  StepStarted,
+} from "./events";
 
 export type StreamStatus = "connecting" | "live" | "closed" | "error";
 
 export interface StepState extends StepStarted {
+  healing?: string; // Fast Path failure that triggered healing
+  healed?: StepHealed;
   result?: StepCompleted;
 }
 
@@ -27,6 +36,9 @@ export function useRunStream(runId: string) {
 
   useEffect(() => {
     const ws = new WebSocket(`${WS_URL}/ws/runs/${runId}`);
+    const patch = (stepId: string, update: Partial<StepState>) =>
+      setSteps((prev) => prev.map((s) => (s.step_id === stepId ? { ...s, ...update } : s)));
+
     ws.onopen = () => setStatus("live");
     ws.onerror = () => setStatus("error");
     ws.onclose = () => setStatus((s) => (s === "error" ? s : "closed"));
@@ -39,8 +51,14 @@ export function useRunStream(runId: string) {
         case "step_started":
           setSteps((prev) => [...prev, event]);
           break;
+        case "step_healing":
+          patch(event.step_id, { healing: event.reason });
+          break;
+        case "step_healed":
+          patch(event.step_id, { healed: event });
+          break;
         case "step_completed":
-          setSteps((prev) => prev.map((s) => (s.step_id === event.step_id ? { ...s, result: event } : s)));
+          patch(event.step_id, { result: event });
           break;
         case "run_finished":
           setFinished(event);
