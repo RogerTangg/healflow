@@ -129,7 +129,7 @@ export function RunWorkspace(props: Props) {
               aria-hidden
             >
               <span
-                className={`absolute top-0.5 size-3 rounded-full bg-white transition-transform ${props.healing ? "translate-x-[14px]" : "translate-x-0.5"}`}
+                className={`absolute left-0.5 top-0.5 size-3 rounded-full bg-white transition-transform ${props.healing ? "translate-x-3" : "translate-x-0"}`}
               />
             </span>
             {t("control.healing")}
