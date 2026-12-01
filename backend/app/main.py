@@ -1,3 +1,4 @@
+import asyncio
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -7,6 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.api import runs, workflows
 from app.api.hub import RunHub
 from app.core.config import get_settings
+from app.core.tokens import warm_up
 from app.db import init_db, make_engine, make_session_factory
 from app.engine.browser import BrowserManager
 from app.engine.healer import ClaudeHealer
@@ -23,7 +25,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         await seed_if_empty(db)
 
     browser = BrowserManager(settings)
-    await browser.start()
+    await asyncio.gather(browser.start(), asyncio.to_thread(warm_up))
     app.state.browser = browser
     app.state.hub = RunHub()
     app.state.session_factory = factory
