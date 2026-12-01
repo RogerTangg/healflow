@@ -106,9 +106,14 @@ class WorkflowExecutor:
         expect_timeout_ms: int = 3000,
         heal_max_attempts: int = 2,
         heal_highlight_pause_ms: int = 0,
+        llm_only: bool = False,
     ) -> None:
+        if llm_only and healer is None:
+            raise ValueError("llm_only needs a healer")
         self.page = page
         self._healer = healer
+        # Benchmark baseline: skip the Fast Path and ground every step with the LLM.
+        self._llm_only = llm_only
         self._emit = emit
         self._on_step = on_step
         self._fast_timeout = fast_path_timeout_ms
@@ -151,31 +156,34 @@ class WorkflowExecutor:
         )
         t0 = time.perf_counter()
 
-        # ① Fast Path: deterministic replay, zero LLM tokens.
-        try:
-            await self._perform(self.page.locator(step.selector), step, self._fast_timeout)
-            await self._verify(step)
-            outcome = StepOutcome(
-                step_id=step.step_id,
-                mode="FAST_PATH",
-                status="success",
-                duration_ms=(time.perf_counter() - t0) * 1000,
-                old_selector=step.selector,
-            )
-        except (Error, ExpectationFailed) as exc:
-            if self._healer is None:
+        if self._llm_only:
+            outcome = await self._heal(step, "LLM-only baseline: no selector is replayed", t0)
+        else:
+            # ① Fast Path: deterministic replay, zero LLM tokens.
+            try:
+                await self._perform(self.page.locator(step.selector), step, self._fast_timeout)
+                await self._verify(step)
                 outcome = StepOutcome(
                     step_id=step.step_id,
                     mode="FAST_PATH",
-                    status="failed",
+                    status="success",
                     duration_ms=(time.perf_counter() - t0) * 1000,
                     old_selector=step.selector,
-                    error=_short(exc),
                 )
-            else:
-                # ② Healing Path.
-                self._emit(StepHealing(step_id=step.step_id, reason=_short(exc)))
-                outcome = await self._heal(step, _short(exc), t0)
+            except (Error, ExpectationFailed) as exc:
+                if self._healer is None:
+                    outcome = StepOutcome(
+                        step_id=step.step_id,
+                        mode="FAST_PATH",
+                        status="failed",
+                        duration_ms=(time.perf_counter() - t0) * 1000,
+                        old_selector=step.selector,
+                        error=_short(exc),
+                    )
+                else:
+                    # ② Healing Path.
+                    self._emit(StepHealing(step_id=step.step_id, reason=_short(exc)))
+                    outcome = await self._heal(step, _short(exc), t0)
 
         self._emit(
             StepCompleted(
@@ -219,7 +227,7 @@ class WorkflowExecutor:
                         intent=step.semantic_intent,
                         action=step.action,
                         value=step.value,
-                        failed_selector=step.selector,
+                        failed_selector="(none)" if self._llm_only else step.selector,
                         failure=failure,
                         tree=tree,
                         previous_attempts=list(attempts),

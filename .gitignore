@@ -46,3 +46,6 @@ AGENTS.md
 
 # --- Design tooling scratch (local only) ---
 .taste-skill/
+
+# --- Benchmark raw logs (local only; summaries and charts are committed) ---
+backend/benchmarks/results/raw/
