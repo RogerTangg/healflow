@@ -9,6 +9,30 @@ from playwright.async_api import Browser, CDPSession, Error, Page, Playwright, a
 from app.core.config import Settings
 from app.models.events import ScreencastFrame
 
+# Resolves once the DOM has had no mutations for `quiet` ms (or after `limit` ms).
+_SETTLE_JS = """([quiet, limit]) => new Promise((resolve) => {
+  let timer;
+  const done = () => { observer.disconnect(); clearTimeout(timer); clearTimeout(hard); resolve(); };
+  const observer = new MutationObserver(() => { clearTimeout(timer); timer = setTimeout(done, quiet); });
+  observer.observe(document, { subtree: true, childList: true, attributes: true, characterData: true });
+  timer = setTimeout(done, quiet);
+  const hard = setTimeout(done, limit);
+})"""
+
+
+async def wait_for_dom_settle(page: Page, quiet_ms: int = 150, limit_ms: int = 2000) -> None:
+    """Wait until client-side rendering has finished reacting to the last action.
+
+    SPA updates (React transitions, router navigations) land a few frames
+    after a click resolves; snapshotting earlier would show a stale page.
+    """
+    for _ in range(2):  # retry once if a full navigation destroyed the context
+        try:
+            await page.evaluate(_SETTLE_JS, [quiet_ms, limit_ms])
+            return
+        except Error:
+            await page.wait_for_load_state("domcontentloaded")
+
 
 class BrowserManager:
     """One shared Chromium process; every run gets its own isolated context."""
