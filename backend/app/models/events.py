@@ -11,6 +11,15 @@ from pydantic import BaseModel, Field
 ExecutionMode = Literal["FAST_PATH", "HEALING_PATH"]
 
 
+class BoundingBox(BaseModel):
+    """Viewport coordinates in CSS px."""
+
+    x: float
+    y: float
+    width: float
+    height: float
+
+
 class ScreencastFrame(BaseModel):
     type: Literal["screencast_frame"] = "screencast_frame"
     data: str = Field(description="Base64-encoded JPEG frame from CDP Page.screencastFrame")
@@ -23,6 +32,28 @@ class StepStarted(BaseModel):
     step_id: str
     action: str
     description: str
+    selector: str
+
+
+class StepHealing(BaseModel):
+    """The Fast Path failed and the Healing Path took over."""
+
+    type: Literal["step_healing"] = "step_healing"
+    step_id: str
+    reason: str
+
+
+class StepHealed(BaseModel):
+    type: Literal["step_healed"] = "step_healed"
+    step_id: str
+    ref_id: int
+    target: str = Field(description='Role and name of the chosen element, e.g. button "Buy Now"')
+    old_selector: str
+    new_selector: str | None
+    reasoning: str
+    bbox: BoundingBox | None
+    llm_tokens: int
+    attempts: int
 
 
 class StepCompleted(BaseModel):
@@ -31,6 +62,7 @@ class StepCompleted(BaseModel):
     status: Literal["success", "failed"]
     mode: ExecutionMode = "FAST_PATH"
     duration_ms: float
+    llm_tokens: int = 0
     error: str | None = None
 
 
@@ -38,10 +70,12 @@ class RunFinished(BaseModel):
     type: Literal["run_finished"] = "run_finished"
     status: Literal["completed", "failed"]
     total_duration_ms: float
+    healed_count: int = 0
+    total_tokens: int = 0
     error: str | None = None
 
 
 RunEvent = Annotated[
-    ScreencastFrame | StepStarted | StepCompleted | RunFinished,
+    ScreencastFrame | StepStarted | StepHealing | StepHealed | StepCompleted | RunFinished,
     Field(discriminator="type"),
 ]

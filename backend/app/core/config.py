@@ -1,5 +1,7 @@
 from functools import lru_cache
+from typing import Literal
 
+from pydantic import AliasChoices, Field, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -10,6 +12,7 @@ class Settings(BaseSettings):
 
     sandbox_url: str = "http://localhost:5180"
     cors_origins: list[str] = ["http://localhost:3000"]
+    database_url: str = "sqlite+aiosqlite:///./data/healflow.db"
 
     headless: bool = True
     viewport_width: int = 1280
@@ -17,6 +20,20 @@ class Settings(BaseSettings):
 
     # CDP screencast: JPEG quality (0-100). Lower = smaller WebSocket frames.
     screencast_quality: int = 60
+
+    # Dual-track executor
+    fast_path_timeout_ms: int = 2000
+    expect_timeout_ms: int = 3000
+    heal_max_attempts: int = 2
+
+    # Healer LLM (Anthropic). The key is also accepted as plain ANTHROPIC_API_KEY.
+    anthropic_api_key: SecretStr | None = Field(
+        default=None, validation_alias=AliasChoices("HEALFLOW_ANTHROPIC_API_KEY", "ANTHROPIC_API_KEY")
+    )
+    healer_model: str = "claude-opus-5-5"
+    # Picking one element from a short list is a simple task: low effort keeps
+    # the Healing Path fast. Raise it if healing accuracy drops.
+    healer_effort: Literal["low", "medium", "high", "xhigh", "max"] = "low"
 
 
 @lru_cache

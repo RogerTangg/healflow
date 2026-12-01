@@ -41,6 +41,7 @@ from pydantic import BaseModel
 
 from app.core.tokens import count_tokens
 from app.engine.browser import wait_for_dom_settle
+from app.models.events import BoundingBox
 
 # Roles a user (or the healer) can act on. Each one receives a ref_id.
 INTERACTIVE_ROLES = frozenset(
@@ -73,15 +74,6 @@ _STATE_PROPS = ("checked", "selected", "pressed", "expanded", "disabled", "requi
 
 _MAX_TEXT = 160
 _WS = re.compile(r"\s+")
-
-
-class BoundingBox(BaseModel):
-    """Viewport coordinates (CSS px) at capture time."""
-
-    x: float
-    y: float
-    width: float
-    height: float
 
 
 class NodeMetadata(BaseModel):
