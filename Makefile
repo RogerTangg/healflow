@@ -21,3 +21,23 @@ lint:
 	cd backend && uv run ruff check && uv run ruff format --check
 	cd frontend && pnpm lint
 	cd sandbox-site && pnpm lint
+
+# --- Benchmarks (Phase 5). Needs the sandbox on :5180 and ANTHROPIC_API_KEY in backend/.env ---
+BENCH = cd backend && uv run --group bench python -m
+
+.PHONY: bench-exp1 bench-exp2 bench-exp2-haiku bench-exp3 bench-charts
+
+bench-exp1:        ## Context compression (no LLM, free)
+	$(BENCH) benchmarks.exp1_compression
+
+bench-exp2:        ## Redesign survival + Auto-Patch, Opus (resumable; capped)
+	$(BENCH) benchmarks.exp2_survival --repeats 5 --budget-usd 5
+
+bench-exp2-haiku:  ## Same, healing with Haiku 5.5
+	$(BENCH) benchmarks.exp2_survival --model haiku --repeats 5 --budget-usd 1
+
+bench-exp3:        ## LLM-only baseline, Opus + Haiku (resumable; capped)
+	$(BENCH) benchmarks.exp3_cost --models opus,haiku --repeats 5 --budget-usd 7
+
+bench-charts:      ## Summary CSVs + PNG/SVG charts from the logs
+	$(BENCH) benchmarks.charts

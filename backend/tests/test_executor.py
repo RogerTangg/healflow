@@ -189,3 +189,20 @@ async def test_healer_finding_nothing_fails_the_step(page: Page) -> None:
     assert result.steps[0].mode == "HEALING_PATH" and result.steps[0].status == "failed"
     assert result.steps[0].llm_tokens == 520  # the failed attempt still cost tokens
     assert result.steps[0].error == "healer found no element matching the intent"
+
+
+async def test_llm_only_baseline_grounds_every_step_with_the_llm(page: Page) -> None:
+    healer = ScriptedHealer(
+        GOOD_SCRIPT | {"search": [("textbox", "Search products", 0)], "add": [("button", "Add to Cart", 1)]}
+    )
+    result = await executor(page, healer, llm_only=True).run(URL, STEPS)  # V1: selectors would work
+
+    assert result.status == "completed"
+    assert [s.mode for s in result.steps] == ["HEALING_PATH"] * 3
+    assert len(healer.requests) == 3
+    assert all(r.failed_selector == "(none)" for r in healer.requests)  # no selector hint
+
+
+def test_llm_only_requires_a_healer(page: Page) -> None:
+    with pytest.raises(ValueError):
+        WorkflowExecutor(page, healer=None, llm_only=True)
