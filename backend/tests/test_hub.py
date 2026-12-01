@@ -14,7 +14,7 @@ async def drain(sub) -> list:
 
 async def test_late_subscriber_gets_full_history() -> None:
     ch = RunHub().create("r1")
-    ch.publish(StepStarted(step_id="s1", action="click", description="x"))
+    ch.publish(StepStarted(step_id="s1", action="click", description="x", selector="#a"))
     ch.publish(StepCompleted(step_id="s1", status="success", duration_ms=1))
     ch.publish(RunFinished(status="completed", total_duration_ms=2))
 
@@ -40,7 +40,7 @@ async def test_live_subscriber_receives_events_as_published() -> None:
     sub = ch.subscribe()
     received = asyncio.create_task(drain(sub))
     await asyncio.sleep(0)
-    ch.publish(StepStarted(step_id="s1", action="click", description="x"))
+    ch.publish(StepStarted(step_id="s1", action="click", description="x", selector="#a"))
     await asyncio.sleep(0)
     ch.publish(RunFinished(status="completed", total_duration_ms=1))
 

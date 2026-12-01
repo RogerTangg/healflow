@@ -5,7 +5,6 @@ from collections.abc import AsyncIterator
 import pytest
 from playwright.async_api import Page
 
-from app.core.config import Settings
 from app.engine.axtree import AXTreeSession, StaleRefError
 from app.engine.browser import BrowserManager
 
@@ -32,14 +31,6 @@ PAGE = """
   <button id="far" onclick="window.clicked = 'far'">Far away</button>
 </main>
 """
-
-
-@pytest.fixture(scope="module")
-async def browser() -> AsyncIterator[BrowserManager]:
-    manager = BrowserManager(Settings(viewport_width=1000, viewport_height=700))
-    await manager.start()
-    yield manager
-    await manager.stop()
 
 
 @pytest.fixture
