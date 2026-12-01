@@ -27,6 +27,16 @@ INK, INK_2 = "#191919", "#666666"
 GRID, AXIS = "#e7e7e7", "#c2c2c2"
 SLOTS = ["#257de0", "#f47230", "#00b894", "#f2a600"]
 
+# Colour follows the entity in every chart of the report, never its position.
+# Orders used side by side were validated (adjacent CVD and normal-vision separation pass).
+ENTITY = {
+    "playwright": "#257de0",  # blue
+    "healflow_first": "#f47230",  # orange
+    "healflow_patched": "#00b894",  # aqua
+    "llm_only_opus": "#6a4ce2",  # violet
+    "llm_only_haiku": "#ee7fac",  # magenta
+}
+
 VERSION_LABEL = {"v1": "V1 baseline", "v2": "V2 DOM refactor", "v3": "V3 UI redesign"}
 MODE_LABEL = {
     "playwright": "Playwright (no healing)",
@@ -71,6 +81,11 @@ def mean_sd(values: list[float]) -> tuple[float, float]:
     return st.mean(values), (st.stdev(values) if len(values) > 1 else 0.0)
 
 
+def subtitle(ax, text: str) -> None:
+    """One line in the secondary ink directly under a left-aligned title."""
+    ax.text(0, 1.01, text, transform=ax.transAxes, fontsize=9, color=INK_2, va="bottom")
+
+
 def save(fig: plt.Figure, name: str) -> None:
     CHARTS.mkdir(parents=True, exist_ok=True)
     fig.savefig(CHARTS / f"{name}.png", dpi=200, bbox_inches="tight", facecolor="white")
@@ -102,10 +117,11 @@ def grouped_bars(ax, groups, series, values, errors=None, fmt="{:.0f}", colors=S
             xs, ys, width * 0.92, color=colors[i], label=name, yerr=err,
             error_kw={"ecolor": INK_2, "elinewidth": 1, "capsize": 2},
         )  # fmt: skip
-        for x, y, e in zip(xs, ys, err or [0] * len(ys), strict=True):
+        for g, (x, y, e) in enumerate(zip(xs, ys, err or [0] * len(ys), strict=True)):
             if y == y:  # not NaN
+                text = fmt(i, g, y) if callable(fmt) else fmt.format(y)
                 ax.annotate(
-                    fmt.format(y), (x, y + (e or 0)), xytext=(0, 3), textcoords="offset points",
+                    text, (x, y + (e or 0)), xytext=(0, 3), textcoords="offset points",
                     ha="center", va="bottom", fontsize=8, color=INK,
                 )  # fmt: skip
     ax.set_xticks(range(len(groups)), groups)
@@ -150,8 +166,13 @@ def exp1() -> None:
     ax.grid(axis="y", visible=False)
     ax.set_xlabel("Tokens per page (log scale, tiktoken o200k_base)")
     ax.set_title(
-        "Context size: raw HTML vs cleaned DOM vs distilled AXTree", loc="left", fontsize=12, color=INK
+        "Context size: raw HTML vs cleaned DOM vs distilled AXTree",
+        loc="left",
+        fontsize=12,
+        color=INK,
+        pad=18,
     )
+    subtitle(ax, "Sandbox pages: mean of V1, V2 and V3. Public pages: one snapshot (dates in the CSV).")
     ax.legend(loc="lower right", fontsize=9)
     save(fig, "exp1_compression")
 
@@ -228,6 +249,7 @@ def exp2_and_3() -> None:
         ax, groups, [MODE_LABEL[m] for m, _ in exp2_series],
         [[get(v, m, mo, "success_rate_mean") * 100 for v in VERSIONS] for m, mo in exp2_series],
         fmt="{:.0f}%",
+        colors=[ENTITY[m] for m, _ in exp2_series],
     )  # fmt: skip
     ax.set_ylim(0, 115)
     ax.yaxis.set_major_formatter(PercentFormatter())
@@ -242,21 +264,31 @@ def exp2_and_3() -> None:
         ax, groups, [MODE_LABEL[m] for m, _ in exp2_series],
         [[get(v, m, mo, "suite_seconds_mean") for v in VERSIONS] for m, mo in exp2_series],
         [[get(v, m, mo, "suite_seconds_sd") for v in VERSIONS] for m, mo in exp2_series],
-        fmt="{:.1f} s",
+        fmt=lambda i, g, y: (
+            f"{y:.1f} s"
+            if get(VERSIONS[g], *exp2_series[i], "success_rate_mean") == 1
+            else f"{y:.1f} s\n(failed)"
+        ),
+        colors=[ENTITY[m] for m, _ in exp2_series],
     )  # fmt: skip
     ax.set_ylabel(f"Wall time for all {n_tasks} tasks (s)")
     ax.set_title(
-        "Run time: healing costs time once; Auto-Patch brings it back", loc="left", fontsize=12, color=INK
+        "Run time: healing costs time once; Auto-Patch brings it back",
+        loc="left",
+        fontsize=12,
+        color=INK,
+        pad=18,
     )
+    subtitle(ax, "Mean ± SD over repeats. A failed run stops at its first broken step, so it ends early.")
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3, fontsize=9)
     save(fig, "exp2_latency")
 
     # 3a/3b — cost and latency: LLM-only vs HealFlow
     exp3_series = [
-        ("llm_only", OPUS, "LLM-only agent (Opus 5.5)"),
-        ("llm_only", HAIKU, "LLM-only agent (Haiku 5.5)"),
-        ("healflow_first", OPUS, "HealFlow, first run (Opus 5.5)"),
-        ("healflow_patched", OPUS, "HealFlow, after Auto-Patch"),
+        ("healflow_first", OPUS, "HealFlow, first run (Opus 5.5)", ENTITY["healflow_first"]),
+        ("healflow_patched", OPUS, "HealFlow, after Auto-Patch", ENTITY["healflow_patched"]),
+        ("llm_only", OPUS, "LLM-only agent (Opus 5.5)", ENTITY["llm_only_opus"]),
+        ("llm_only", HAIKU, "LLM-only agent (Haiku 5.5)", ENTITY["llm_only_haiku"]),
     ]
     present = [s for s in exp3_series if any((v, s[0], s[1]) in stat for v in VERSIONS)]
     for key, sd_key, ylabel, title, fmt, name in (
@@ -268,34 +300,118 @@ def exp2_and_3() -> None:
         fig, ax = plt.subplots(figsize=(8.6, 4.4))
         grouped_bars(
             ax, groups, [s[2] for s in present],
-            [[get(v, m, mo, key) for v in VERSIONS] for m, mo, _ in present],
-            [[get(v, m, mo, sd_key) for v in VERSIONS] for m, mo, _ in present],
+            [[get(v, m, mo, key) for v in VERSIONS] for m, mo, _, _ in present],
+            [[get(v, m, mo, sd_key) for v in VERSIONS] for m, mo, _, _ in present],
             fmt=fmt,
+            colors=[s[3] for s in present],
         )  # fmt: skip
         ax.set_ylabel(ylabel)
         ax.set_title(title, loc="left", fontsize=12, color=INK)
         ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2, fontsize=9)
         save(fig, name)
 
-    # 3c — does the cheaper model ground as well? (healing success, Opus vs Haiku)
-    model_rows = [
-        (f"{MODE_LABEL[m].split(',')[0]} · {VERSION_LABEL[v].split(' ')[0]}", m, v)
-        for m, vs in (("healflow_first", ("v2", "v3")), ("llm_only", VERSIONS))
-        for v in vs
-    ]
-    if any((v, m, HAIKU) in stat for _, m, v in model_rows):
-        fig, ax = plt.subplots(figsize=(8.6, 4))
-        grouped_bars(
-            ax, [label for label, _, _ in model_rows], ["Opus 5.5", "Haiku 5.5"],
-            [[get(v, m, mo, "success_rate_mean") * 100 for _, m, v in model_rows] for mo in (OPUS, HAIKU)],
-            fmt="{:.0f}%",
-        )  # fmt: skip
-        ax.set_ylim(0, 115)
-        ax.yaxis.set_major_formatter(PercentFormatter())
-        ax.set_ylabel(f"Tasks completed ({n_tasks} tasks)")
-        ax.set_title("Grounding accuracy by model", loc="left", fontsize=12, color=INK)
-        ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, fontsize=9)
-        save(fig, "exp3_model_accuracy")
+    cumulative(stat, n_tasks)
+
+
+def end_labels(ax, points: list[tuple[float, float, str]], min_gap_px: float = 13) -> None:
+    """Labels at line ends, pushed apart vertically when they would collide; a thin
+    leader joins any label that moved back to its point (never stacked blindly)."""
+    ax.figure.canvas.draw()
+    to_px = ax.transData.transform
+    to_data = ax.transData.inverted().transform
+    placed = sorted(((to_px((x, y)), x, y, text) for x, y, text in points), key=lambda p: p[0][1])
+    ys = [p[0][1] for p in placed]
+    for i in range(1, len(ys)):
+        ys[i] = max(ys[i], ys[i - 1] + min_gap_px)
+    for (orig, x, y, text), label_y in zip(placed, ys, strict=True):
+        lx, ly = to_data((orig[0] + 12, label_y))
+        if abs(label_y - orig[1]) > 1:
+            ax.plot([x, lx], [y, ly], color=AXIS, linewidth=0.8, clip_on=False)
+        ax.annotate(text, (lx, ly), xytext=(2, 0), textcoords="offset points", va="center", fontsize=8,
+                    color=INK, annotation_clip=False)  # fmt: skip
+
+
+def cumulative(stat: dict, n_tasks: int, runs: int = 50) -> None:
+    """After a redesign, the same suite runs again and again: HealFlow pays to heal once,
+    an LLM-only agent pays on every run. Means of V2 and V3, per completed suite."""
+
+    def avg(mode: str, model: str, key: str) -> float:
+        vals = [stat[(v, mode, model)][key] for v in ("v2", "v3") if (v, mode, model) in stat]
+        return st.mean(vals) if vals else float("nan")
+
+    xs = list(range(1, runs + 1))
+    lines = []
+    for model, label in ((OPUS, "Opus 5.5"), (HAIKU, "Haiku 5.5")):
+        first_c, steady_c = (
+            avg("healflow_first", model, "cost_usd_mean"),
+            avg("healflow_patched", model, "cost_usd_mean"),
+        )
+        first_t = avg("healflow_first", model, "suite_seconds_mean")
+        steady_t = avg("healflow_patched", model, "suite_seconds_mean")
+        agent_c, agent_t = (
+            avg("llm_only", model, "cost_usd_mean"),
+            avg("llm_only", model, "suite_seconds_mean"),
+        )
+        lines.append((f"LLM-only agent ({label})", [agent_c * n for n in xs], [agent_t * n / 60 for n in xs]))
+        lines.append(
+            (
+                f"HealFlow ({label})",
+                [first_c + steady_c * (n - 1) for n in xs],
+                [(first_t + steady_t * (n - 1)) / 60 for n in xs],
+            )
+        )
+    lines = [ln for ln in lines if ln[1][0] == ln[1][0]]  # drop series without data
+    if not lines:
+        return
+    short = {
+        "LLM-only agent (Opus 5.5)": "agent, Opus",
+        "LLM-only agent (Haiku 5.5)": "agent, Haiku",
+        "HealFlow (Opus 5.5)": "HealFlow, Opus",
+        "HealFlow (Haiku 5.5)": "HealFlow, Haiku",
+    }
+    fig, axes = plt.subplots(1, 2, figsize=(11, 4.6))
+    for ax, idx, ylabel, fmt, log in (
+        (axes[0], 1, "Cumulative Claude API cost (USD, log scale)", "${:,.2f}", True),
+        (axes[1], 2, "Cumulative wall time (minutes)", "{:.0f} min", False),
+    ):
+        ends = []
+        for line in lines:
+            ys = line[idx]
+            color = ENTITY["healflow_first"] if line[0].startswith("HealFlow") else ENTITY["llm_only_opus"]
+            style = "--" if "Haiku" in line[0] else "-"
+            ax.plot(xs, ys, color=color, linewidth=2, linestyle=style, solid_capstyle="round", label=line[0])
+            ax.plot(
+                xs[-1],
+                ys[-1],
+                "o",
+                color=color,
+                markersize=5,
+                markeredgecolor="white",
+                markeredgewidth=1.5,
+            )
+            ends.append((xs[-1], ys[-1], f"{fmt.format(ys[-1])}  {short.get(line[0], line[0])}"))
+        ax.set_xlabel(f"Runs of the {n_tasks}-task suite after a redesign")
+        ax.set_ylabel(ylabel)
+        ax.set_xlim(0, runs)
+        if log:
+            ax.set_yscale("log")
+            ax.yaxis.set_major_formatter(FuncFormatter(lambda v, _: f"${v:,.2f}" if v < 1 else f"${v:,.0f}"))
+        else:
+            ax.set_ylim(bottom=0)
+        end_labels(ax, ends)
+    axes[0].set_title(
+        "Healing is paid once; an LLM agent pays on every run", loc="left", fontsize=12, color=INK, pad=18
+    )
+    subtitle(axes[0], "Measured per-suite means on V2 and V3, extrapolated linearly over repeated runs.")
+    fig.legend(
+        *axes[0].get_legend_handles_labels(),
+        loc="lower center",
+        bbox_to_anchor=(0.5, -0.06),
+        ncol=4,
+        fontsize=9,
+    )
+    fig.tight_layout(w_pad=10)
+    save(fig, "exp3_cumulative")
 
 
 if __name__ == "__main__":

@@ -1,0 +1,16 @@
+source,page,version,url,measured_at,raw_html_tokens,cleaned_dom_tokens,axtree_tokens,interactive_refs,cleaned_reduction,axtree_reduction,tokenizer
+sandbox,home,v1,http://localhost:5180/?version=v1,2026-12-01T18:03:33+00:00,2715,1092,526,22,0.5978,0.8063,o200k_base
+sandbox,cart,v1,http://localhost:5180/cart?version=v1,2026-12-01T18:03:33+00:00,1583,411,215,13,0.7404,0.8642,o200k_base
+sandbox,checkout,v1,http://localhost:5180/checkout?version=v1,2026-12-01T18:03:34+00:00,1352,248,152,10,0.8166,0.8876,o200k_base
+sandbox,login,v1,http://localhost:5180/login?version=v1,2026-12-01T18:03:34+00:00,1303,212,128,9,0.8373,0.9018,o200k_base
+sandbox,home,v2,http://localhost:5180/?version=v2,2026-12-01T18:03:34+00:00,3784,1343,526,22,0.6451,0.861,o200k_base
+sandbox,cart,v2,http://localhost:5180/cart?version=v2,2026-12-01T18:03:35+00:00,1954,471,215,13,0.759,0.89,o200k_base
+sandbox,checkout,v2,http://localhost:5180/checkout?version=v2,2026-12-01T18:03:35+00:00,1633,288,152,10,0.8236,0.9069,o200k_base
+sandbox,login,v2,http://localhost:5180/login?version=v2,2026-12-01T18:03:36+00:00,1570,247,128,9,0.8427,0.9185,o200k_base
+sandbox,home,v3,http://localhost:5180/?version=v3,2026-12-01T18:03:36+00:00,2725,1088,517,22,0.6007,0.8103,o200k_base
+sandbox,cart,v3,http://localhost:5180/cart?version=v3,2026-12-01T18:03:36+00:00,1610,420,217,13,0.7391,0.8652,o200k_base
+sandbox,checkout,v3,http://localhost:5180/checkout?version=v3,2026-12-01T18:03:37+00:00,1371,253,155,10,0.8155,0.8869,o200k_base
+sandbox,login,v3,http://localhost:5180/login?version=v3,2026-12-01T18:03:37+00:00,1320,216,130,9,0.8364,0.9015,o200k_base
+public,Wikipedia (article),-,https://en.wikipedia.org/wiki/Web_accessibility,2026-12-01T18:03:40+00:00,217632,77042,18394,681,0.646,0.9155,o200k_base
+public,GitHub (repository),-,https://github.com/microsoft/playwright,2026-12-01T18:03:44+00:00,182053,26759,7692,285,0.853,0.9577,o200k_base
+public,Hacker News (front page),-,https://news.ycombinator.com/,2026-12-01T18:03:47+00:00,11016,8113,4509,200,0.2635,0.5907,o200k_base
