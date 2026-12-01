@@ -64,7 +64,8 @@ export function LiveViewport({ subscribeFrames, highlight, highlightLabel, empty
           }}
         >
           <div className="absolute inset-0 rounded-[3px] border-2 border-hf-negative" />
-          <span className="absolute -top-6 left-0 rounded-[3px] bg-hf-negative px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-white">
+          {/* Pinned to the top-right corner, on the border: form labels usually sit top-left. */}
+          <span className="absolute -top-2.5 right-1 rounded-[3px] bg-hf-negative px-1.5 py-0.5 text-[11px] font-semibold leading-4 text-white">
             {highlightLabel}
           </span>
         </div>

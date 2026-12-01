@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 960 512" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="architecture-zh-title architecture-zh-desc" id="architecture-zh-root">
+  <title id="architecture-zh-title">HealFlow 系統架構</title>
+  <desc id="architecture-zh-desc">儀表板與實驗腳本驅動 FastAPI 後端；雙軌執行引擎在無頭 Chromium 中對靶場網站重播 selector，selector 失效時請 Claude 從蒸餾後的無障礙樹選出元素，將修復後的 selector 寫回 SQLite，並把瀏覽器畫面串流回儀表板。</desc>
+  <defs>
+      <style>#architecture-zh-root { font-family: system-ui, sans-serif; color: #2d3142; }
+      #architecture-zh-root .diagram-container { width: 100%; overflow-x: auto; }
+      @media print {
+#architecture-zh-root .diagram-container { overflow-x: visible; }
+}</style>
+    <marker id="architecture-zh-arrow" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#4f5d75"/></marker>
+    <marker id="architecture-zh-arrow-accent" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#bf4520"/></marker>
+    <marker id="architecture-zh-arrow-link" markerWidth="8" markerHeight="6" refX="7" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#2e5aa8"/></marker>
+  </defs>
+  <rect width="100%" height="100%" fill="#f5f5f5"/>
+
+  <!-- Zone: backend -->
+  <rect x="248" y="56" width="472" height="376" rx="8" fill="#2d3142" stroke="#2d3142" stroke-width="0.8" fill-opacity="0.02" stroke-opacity="0.10"/>
+  <rect x="281.5" y="60" width="69" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="316" y="69" fill="#5a6580" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">後端 · FASTAPI</text>
+
+  <!-- Arrows (drawn before nodes) -->
+  <!-- A1 dashboard -> API -->
+  <path d="M 208,136 H 272" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="226" y="116" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="240" y="125" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">執行</text>
+  <!-- A2 API -> dashboard (stream) -->
+  <path d="M 272,160 H 208" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="218" y="168" width="44" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="240" y="177" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">即時串流</text>
+  <!-- A3 API -> executor -->
+  <path d="M 344,184 V 232" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="358" y="202" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="372" y="211" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">啟動</text>
+  <!-- A4 benchmarks -> executor -->
+  <path d="M 208,268 H 272" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="222" y="248" width="36" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="240" y="257" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">任務組</text>
+  <!-- A5 executor -> AXTree distiller -->
+  <path d="M 424,232 V 216 Q 424,208 432,208 H 552 Q 560,208 560,200 V 184" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="486" y="188" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="500" y="197" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">蒸餾</text>
+  <!-- A6 executor -> Claude healer (external API) -->
+  <path d="M 448,268 H 520" fill="none" stroke="#2e5aa8" stroke-width="1.2" marker-end="url(#architecture-zh-arrow-link)"/>
+  <rect x="456.5" y="248" width="55" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="484" y="257" fill="#2e5aa8" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">選 ref_id</text>
+  <!-- A7 AXTree -> Chromium -->
+  <path d="M 696,148 H 760" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="714.5" y="128" width="27" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="728" y="137" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.06em">CDP</text>
+  <!-- A8 executor -> Chromium (act) -->
+  <path d="M 408,304 V 320 Q 408,328 416,328 H 792 Q 800,328 800,320 V 304" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="586" y="336" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="600" y="345" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">操作</text>
+  <!-- A9 Chromium -> sandbox -->
+  <path d="M 844,304 V 352" fill="none" stroke="#4f5d75" stroke-width="1.2" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="856" y="322" width="28" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="870" y="331" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">載入</text>
+  <!-- A10 executor -> SQLite (Auto-Patch) -->
+  <path d="M 344,304 V 352" fill="none" stroke="#bf4520" stroke-width="1.2" marker-end="url(#architecture-zh-arrow-accent)"/>
+  <rect x="263.5" y="322" width="73" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="300" y="331" fill="#bf4520" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">寫回 selector</text>
+  <!-- A11 Chromium -> API (screencast) -->
+  <path d="M 844,112 V 96 Q 844,88 836,88 H 424 Q 416,88 416,96 V 112" fill="none" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4" marker-end="url(#architecture-zh-arrow)"/>
+  <rect x="618" y="68" width="44" height="12" rx="2" fill="#f5f5f5"/>
+  <text x="640" y="77" fill="#5a6580" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">畫面串流</text>
+
+  <!-- Nodes -->
+  <!-- N1 Dashboard (input) -->
+  <rect x="32" y="112" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="32" y="112" width="176" height="72" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+  <rect x="40" y="118" width="20" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="50" y="127" fill="#5a6580" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em">UI</text>
+  <text x="120" y="150" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">觀測儀表板</text>
+  <text x="120" y="166" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">Next.js · 中文 / EN</text>
+
+  <!-- N2 Benchmarks (input) -->
+  <rect x="32" y="232" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="32" y="232" width="176" height="72" rx="6" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+  <rect x="40" y="238" width="24" height="12" rx="2" fill="none" stroke="#5a6580" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="52" y="247" fill="#5a6580" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em">CLI</text>
+  <text x="120" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">量化實驗</text>
+  <text x="120" y="286" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">3 組實驗 → 圖表</text>
+
+  <!-- N3 API + RunHub (backend) -->
+  <rect x="272" y="112" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="272" y="112" width="176" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="280" y="118" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="292" y="127" fill="#2d3142" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em" fill-opacity="0.8">API</text>
+  <text x="360" y="150" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">API 與 RunHub</text>
+  <text x="360" y="166" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">REST · WebSocket :8000</text>
+
+  <!-- N4 Dual-track executor (focal) -->
+  <rect x="272" y="232" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="272" y="232" width="176" height="72" rx="6" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+  <rect x="280" y="238" width="32" height="12" rx="2" fill="none" stroke="#bf4520" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="296" y="247" fill="#bf4520" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em">CORE</text>
+  <text x="360" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">雙軌執行引擎</text>
+  <text x="360" y="286" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">快速路徑 · 修復 · 補丁</text>
+
+  <!-- N5 SQLite (store) -->
+  <rect x="272" y="352" width="176" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="272" y="352" width="176" height="64" rx="6" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+  <rect x="280" y="358" width="20" height="12" rx="2" fill="none" stroke="#4f5d75" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="290" y="367" fill="#4f5d75" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em">DB</text>
+  <text x="360" y="386" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">SQLite</text>
+  <text x="360" y="402" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">工作流 · 執行 · 日誌</text>
+
+  <!-- N6 AXTree distiller (backend) -->
+  <rect x="520" y="112" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="520" y="112" width="176" height="72" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="528" y="118" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="540" y="127" fill="#2d3142" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em" fill-opacity="0.8">CDP</text>
+  <text x="608" y="150" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">AXTree 蒸餾器</text>
+  <text x="608" y="166" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">修剪 · [ref_id] 索引</text>
+
+  <!-- N7 Claude healer (external) -->
+  <rect x="520" y="232" width="176" height="72" rx="6" fill="#f5f5f5"/>
+  <rect x="520" y="232" width="176" height="72" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+  <rect x="528" y="238" width="24" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.30"/>
+  <text x="540" y="247" fill="#2d3142" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em" fill-opacity="0.8">LLM</text>
+  <text x="608" y="270" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">Claude 修復器</text>
+  <text x="608" y="286" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">結構化輸出</text>
+
+  <!-- N8 Headless Chromium (backend) -->
+  <rect x="760" y="112" width="168" height="192" rx="6" fill="#f5f5f5"/>
+  <rect x="760" y="112" width="168" height="192" rx="6" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <rect x="768" y="118" width="48" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.40"/>
+  <text x="792" y="127" fill="#2d3142" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em" fill-opacity="0.8">BROWSER</text>
+  <text x="844" y="206" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">無頭 Chromium</text>
+  <text x="844" y="222" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">Playwright · CDP</text>
+
+  <!-- N9 Sandbox shop (external) -->
+  <rect x="760" y="352" width="168" height="64" rx="6" fill="#f5f5f5"/>
+  <rect x="760" y="352" width="168" height="64" rx="6" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+  <rect x="768" y="358" width="28" height="12" rx="2" fill="none" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.30"/>
+  <text x="782" y="367" fill="#2d3142" font-size="7" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle" letter-spacing="0.08em" fill-opacity="0.8">SITE</text>
+  <text x="844" y="386" fill="#2d3142" font-size="12" font-weight="600" font-family="system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', sans-serif" text-anchor="middle">靶場電商網站</text>
+  <text x="844" y="402" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace" text-anchor="middle">V1 · V2 · V3  :5180</text>
+
+  <!-- Legend -->
+  <line x1="32" y1="448" x2="928" y2="448" stroke="#2d3142" stroke-width="0.8" stroke-opacity="0.10"/>
+  <text x="32" y="476" fill="#4f5d75" font-size="8" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">圖例</text>
+  <rect x="104" y="466" width="16" height="12" rx="3" fill="#bf4520" stroke="#bf4520" stroke-width="1" fill-opacity="0.08"/>
+  <text x="128" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">核心引擎</text>
+  <rect x="204" y="466" width="16" height="12" rx="3" fill="#ffffff" stroke="#2d3142" stroke-width="1"/>
+  <text x="228" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">服務</text>
+  <rect x="284" y="466" width="16" height="12" rx="3" fill="#2d3142" stroke="#4f5d75" stroke-width="1" fill-opacity="0.05"/>
+  <text x="308" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">儲存</text>
+  <rect x="352" y="466" width="16" height="12" rx="3" fill="#4f5d75" stroke="#5a6580" stroke-width="1" fill-opacity="0.10"/>
+  <text x="376" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">用戶端</text>
+  <rect x="428" y="466" width="16" height="12" rx="3" fill="#2d3142" stroke="#2d3142" stroke-width="1" fill-opacity="0.03" stroke-opacity="0.30"/>
+  <text x="452" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">外部</text>
+  <line x1="516" y1="472" x2="540" y2="472" stroke="#4f5d75" stroke-width="1.2"/>
+  <text x="548" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">呼叫</text>
+  <line x1="588" y1="472" x2="612" y2="472" stroke="#2e5aa8" stroke-width="1.2"/>
+  <text x="620" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">Anthropic API</text>
+  <line x1="712" y1="472" x2="736" y2="472" stroke="#4f5d75" stroke-width="1" stroke-dasharray="5,4"/>
+  <text x="744" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">即時串流</text>
+  <line x1="824" y1="472" x2="848" y2="472" stroke="#bf4520" stroke-width="1.2"/>
+  <text x="856" y="476" fill="#4f5d75" font-size="9" font-family="ui-monospace, Menlo, 'PingFang TC', 'Noto Sans TC', 'Microsoft JhengHei', monospace">寫回</text>
+</svg>

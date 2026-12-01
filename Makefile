@@ -41,3 +41,12 @@ bench-exp3:        ## LLM-only baseline, Opus + Haiku (resumable; capped)
 
 bench-charts:      ## Summary CSVs + PNG/SVG charts from the logs
 	$(BENCH) benchmarks.charts
+
+# --- Docker ---
+.PHONY: up down
+
+up:     ## Whole stack in containers (dashboard :3000, API :8000, sandbox :5180)
+	docker compose up --build
+
+down:
+	docker compose down

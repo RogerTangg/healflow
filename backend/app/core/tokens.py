@@ -18,5 +18,11 @@ def _encoding() -> tiktoken.Encoding:
     return tiktoken.get_encoding(ENCODING_NAME)
 
 
+def warm_up() -> None:
+    """Load the vocabulary now (it may be downloaded on first use) instead of
+    during the first healed step."""
+    _encoding()
+
+
 def count_tokens(text: str) -> int:
     return len(_encoding().encode(text, disallowed_special=()))
