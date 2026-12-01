@@ -43,6 +43,16 @@ class StepHealing(BaseModel):
     reason: str
 
 
+class StepHealTarget(BaseModel):
+    """The healer chose an element and is about to act on it (box for the live overlay)."""
+
+    type: Literal["step_heal_target"] = "step_heal_target"
+    step_id: str
+    ref_id: int
+    target: str
+    bbox: BoundingBox | None
+
+
 class StepHealed(BaseModel):
     type: Literal["step_healed"] = "step_healed"
     step_id: str
@@ -63,6 +73,11 @@ class StepCompleted(BaseModel):
     mode: ExecutionMode = "FAST_PATH"
     duration_ms: float
     llm_tokens: int = 0
+    llm_input_tokens: int = 0
+    llm_output_tokens: int = 0
+    cost_usd: float = 0.0
+    raw_html_tokens: int | None = None
+    axtree_tokens: int | None = None
     error: str | None = None
 
 
@@ -76,6 +91,6 @@ class RunFinished(BaseModel):
 
 
 RunEvent = Annotated[
-    ScreencastFrame | StepStarted | StepHealing | StepHealed | StepCompleted | RunFinished,
+    ScreencastFrame | StepStarted | StepHealing | StepHealTarget | StepHealed | StepCompleted | RunFinished,
     Field(discriminator="type"),
 ]

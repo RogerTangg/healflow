@@ -45,3 +45,14 @@ def test_validation_and_not_found(client: TestClient) -> None:
     assert client.get("/api/runs/nope/metrics").status_code == 404
     bad = {"target_version": "v9"}
     assert client.post("/api/workflows/1/run", json=bad).status_code == 422
+
+
+def test_list_runs_is_empty_then_validates_limit(client: TestClient) -> None:
+    assert client.get("/api/runs").json() == []
+    assert client.get("/api/runs?workflow_id=1&limit=3").status_code == 200
+    assert client.get("/api/runs?limit=0").status_code == 422
+
+
+def test_timestamps_carry_utc_offset(client: TestClient) -> None:
+    created = client.get("/api/workflows").json()[0]["created_at"]
+    assert created.endswith("Z") or created.endswith("+00:00")

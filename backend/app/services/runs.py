@@ -107,6 +107,7 @@ async def execute_run(
                 fast_path_timeout_ms=settings.fast_path_timeout_ms,
                 expect_timeout_ms=settings.expect_timeout_ms,
                 heal_max_attempts=settings.heal_max_attempts,
+                heal_highlight_pause_ms=settings.heal_highlight_pause_ms,
             )
             outcome = await executor.run(url, steps)
         status, healed, tokens = outcome.status, outcome.healed_count, outcome.total_tokens
