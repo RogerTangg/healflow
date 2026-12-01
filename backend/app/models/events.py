@@ -1,0 +1,47 @@
+"""Events pushed to the dashboard over `WS /ws/runs/{run_id}`.
+
+Every event is a JSON object with a `type` discriminator, so the frontend can
+switch on it with full type safety.
+"""
+
+from typing import Annotated, Literal
+
+from pydantic import BaseModel, Field
+
+ExecutionMode = Literal["FAST_PATH", "HEALING_PATH"]
+
+
+class ScreencastFrame(BaseModel):
+    type: Literal["screencast_frame"] = "screencast_frame"
+    data: str = Field(description="Base64-encoded JPEG frame from CDP Page.screencastFrame")
+    width: int
+    height: int
+
+
+class StepStarted(BaseModel):
+    type: Literal["step_started"] = "step_started"
+    step_id: str
+    action: str
+    description: str
+
+
+class StepCompleted(BaseModel):
+    type: Literal["step_completed"] = "step_completed"
+    step_id: str
+    status: Literal["success", "failed"]
+    mode: ExecutionMode = "FAST_PATH"
+    duration_ms: float
+    error: str | None = None
+
+
+class RunFinished(BaseModel):
+    type: Literal["run_finished"] = "run_finished"
+    status: Literal["completed", "failed"]
+    total_duration_ms: float
+    error: str | None = None
+
+
+RunEvent = Annotated[
+    ScreencastFrame | StepStarted | StepCompleted | RunFinished,
+    Field(discriminator="type"),
+]
